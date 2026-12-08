@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrderFlow API — 4-Week Go Backend & Swagger Daily Tracker</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #293548;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --go-cyan: #00add8;
+      --go-cyan-soft: rgba(0, 173, 216, 0.14);
+      --swagger-green: #22c55e;
+      --swagger-green-soft: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #0f2537 0%, var(--bg) 42%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, rgba(17, 24, 39, 0.96), rgba(30, 41, 59, 0.92));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .badge.cyan {
+      color: #67e8f9;
+      background: var(--go-cyan-soft);
+      border-color: rgba(0, 173, 216, 0.35);
+    }
+
+    .badge.green {
+      color: #86efac;
+      background: var(--swagger-green-soft);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    h1 {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 680px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--go-cyan);
+      background: #243247;
+    }
+
+    .btn.primary {
+      background: var(--go-cyan);
+      color: #03131a;
+      border-color: var(--go-cyan);
+    }
+
+    .btn.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn.danger:hover {
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      background: rgba(11, 17, 32, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--go-cyan), var(--swagger-green));
+      transition: width 0.25s ease;
+    }
+
+    /* Controls bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab:hover {
+      color: var(--text);
+      border-color: var(--go-cyan);
+    }
+
+    .tab.active {
+      background: var(--go-cyan-soft);
+      color: #67e8f9;
+      border-color: var(--go-cyan);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .filter-group select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    /* Week section */
+    .week-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .week-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .week-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .week-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .week-progress-box {
+      min-width: 220px;
+    }
+
+    .week-progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    /* Day Grid */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .day-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .day-card.status-completed {
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
+    .day-card.status-blocked {
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .day-card.status-partial {
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .day-card.is-today {
+      box-shadow: 0 0 0 1px var(--go-cyan), 0 0 18px rgba(0, 173, 216, 0.18);
+    }
+
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .day-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: #67e8f9;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .day-focus {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .day-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      white-space: nowrap;
+    }
+
+    /* Tasks */
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13.5px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.45);
+    }
+
+    .task-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--go-cyan);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-item label {
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .task-item.done label {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-del {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    .task-del:hover {
+      color: var(--danger);
+    }
+
+    .add-task-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .add-task-row input {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 12.5px;
+    }
+
+    .add-task-row button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .add-task-row button:hover {
+      border-color: var(--go-cyan);
+    }
+
+    /* Daily Evaluation Box */
+    .eval-box {
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .eval-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .eval-controls {
+      display: grid;
+      grid-template-columns: 1fr 78px;
+      gap: 8px;
+    }
+
+    .eval-controls select,
+    .eval-controls input[type="number"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+    }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stars {
+      display: flex;
+      gap: 4px;
+    }
+
+    .star-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .star-btn.active {
+      background: var(--go-cyan-soft);
+      border-color: var(--go-cyan);
+      color: #67e8f9;
+    }
+
+    .eval-note {
+      width: 100%;
+      min-height: 54px;
+      resize: vertical;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+    }
+
+    /* Weekly Review */
+    .week-review {
+      background: rgba(11, 17, 32, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .week-review h3 {
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: #86efac;
+    }
+
+    .week-review textarea {
+      width: 100%;
+      min-height: 60px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .milestone-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .milestone-check input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--swagger-green);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--go-cyan);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      .week-review {
+        grid-template-columns: 1fr;
+      }
+      .days-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge-row">
+            <span class="badge cyan">Go 1.23+ Backend</span>
+            <span class="badge green">Swagger / OpenAPI Goal</span>
+            <span class="badge">Dec 9, 2026 &rarr; Jan 5, 2027</span>
+          </div>
+          <h1>OrderFlow API — Daily &amp; Weekly Evaluation Tracker</h1>
+          <p class="subtitle">
+            Real-world Go backend project (PostgreSQL, JWT/RBAC, transactional orders, concurrency safety, tests, and interactive Swagger UI). All checkmarks, hours, confidence scores, and daily notes save automatically in your browser.
+          </p>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="exportBtn">Export JSON</button>
+          <button class="btn" id="importBtn">Import JSON</button>
+          <input type="file" id="importFile" accept="application/json" class="hidden" />
+          <button class="btn danger" id="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Overall Task Progress</div>
+          <div class="kpi-value" id="kpiPercent">0%</div>
+          <div class="kpi-sub" id="kpiTaskCount">0 / 0 tasks completed</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Days Evaluated</div>
+          <div class="kpi-value" id="kpiDaysEval">0 / 28</div>
+          <div class="kpi-sub" id="kpiDaysDone">0 days marked completed</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Total Study / Build Hours</div>
+          <div class="kpi-value" id="kpiHours">0.0 h</div>
+          <div class="kpi-sub" id="kpiAvgConf">Avg confidence: —</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Milestones Hit</div>
+          <div class="kpi-value" id="kpiMilestones">0 / 4</div>
+          <div class="kpi-sub">Final Deadline: Tue, Jan 5, 2027</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="globalProgressBar"></div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="tabs" id="weekTabs">
+        <button class="tab active" data-week="all">All 4 Weeks</button>
+        <button class="tab" data-week="1">Week 1: Foundations</button>
+        <button class="tab" data-week="2">Week 2: Auth &amp; Middleware</button>
+        <button class="tab" data-week="3">Week 3: Orders &amp; Tests</button>
+        <button class="tab" data-week="4">Week 4: Swagger &amp; Ship</button>
+      </div>
+      <div class="filter-group">
+        <label for="statusFilter">Filter days:</label>
+        <select id="statusFilter">
+          <option value="all">All statuses</option>
+          <option value="not-started">Not Started</option>
+          <option value="on-track">On Track</option>
+          <option value="partial">Partial</option>
+          <option value="blocked">Blocked</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+    </div>
+
+    <main id="weeksContainer"></main>
+  </div>
+
+  <div class="toast" id="toast">Saved</div>
+
+  <script>
+    const STORAGE_KEY = "orderflow_go_backend_tracker_v1";
+
+    const DEFAULT_ROADMAP = [
+      {
+        week: 1,
+        title: "Week 1 — Architecture, PostgreSQL & Core CRUD",
+        range: "Wed, Dec 9 – Tue, Dec 15, 2026",
+        deadline: "Tue, Dec 15, 2026",
+        gitTag: "v0.1-products",
+        milestoneText: "Product API runs on Docker Postgres with migrations & validation",
+        days: [
+          {
+            id: "d1",
+            date: "2026-12-09",
+            label: "Day 1 · Wed, Dec 9",
+            focus: "Project Setup & Clean Go Layout",
+            tasks: [
+              "Initialize go.mod (github.com/<you>/orderflow-api) and Git repo",
+              "Create standard folders: cmd/api, internal/{handler,service,repository,model,middleware}",
+              "Add env config loader and structured logger using log/slog",
+              "Implement GET /health endpoint and verify with curl"
+            ]
+          },
+          {
+            id: "d2",
+            date: "2026-12-10",
+            label: "Day 2 · Thu, Dec 10",
+            focus: "Docker Compose & PostgreSQL Connection",
+            tasks: [
+              "Create docker-compose.yml with PostgreSQL 16 + persistent volume",
+              "Connect Go app to Postgres using pgx/v5 connection pool (pgxpool)",
+              "Add DB ping check inside GET /health",
+              "Create .env.example and add .env to .gitignore"
+            ]
+          },
+          {
+            id: "d3",
+            date: "2026-12-11",
+            label: "Day 3 · Fri, Dec 11",
+            focus: "Database Schema & Migrations",
+            tasks: [
+              "Install golang-migrate CLI and create migrations/ folder",
+              "Write 0001_init_schema.up.sql for users, products, orders, order_items",
+              "Write 0001_init_schema.down.sql and test migrate up / down cleanly",
+              "Add indexes on foreign keys, product SKU, and order status"
+            ]
+          },
+          {
+            id: "d4",
+            date: "2026-12-12",
+            label: "Day 4 · Sat, Dec 12",
+            focus: "Product Repository Layer",
+            tasks: [
+              "Define Product domain struct and ProductRepository interface",
+              "Implement Create, GetByID, List, Update, Delete using parameterized SQL",
+              "Handle pgx.ErrNoRows by mapping to domain ErrNotFound",
+              "Verify CRUD queries against local Docker Postgres"
+            ]
+          },
+          {
+            id: "d5",
+            date: "2026-12-13",
+            label: "Day 5 · Sun, Dec 13",
+            focus: "Product Service & Error Standards",
+            tasks: [
+              "Build ProductService with business rules (price > 0, stock >= 0, unique SKU)",
+              "Design standardized JSON error response envelope (code, message, details)",
+              "Separate HTTP request/response DTOs from DB models",
+              "Add request payload validation (e.g. go-playground/validator)"
+            ]
+          },
+          {
+            id: "d6",
+            date: "2026-12-14",
+            label: "Day 6 · Mon, Dec 14",
+            focus: "Product HTTP Endpoints + Pagination",
+            tasks: [
+              "Wire POST /products, GET /products/:id, PATCH /products/:id, DELETE /products/:id",
+              "Implement GET /products with page, limit, search, and sort query params",
+              "Return pagination metadata (total, page, limit, total_pages)",
+              "Test all happy paths and 400/404/409 error cases"
+            ]
+          },
+          {
+            id: "d7",
+            date: "2026-12-15",
+            label: "Day 7 · Tue, Dec 15 (Deadline 1)",
+            focus: "Week 1 Review, Cleanup & Tag v0.1",
+            tasks: [
+              "Run go vet ./... and fix any lint or error-handling gaps",
+              "Verify fresh docker compose up + migrate up works from scratch",
+              "Update README with Week 1 endpoints",
+              "Commit and tag v0.1-products"
+            ]
+          }
+        ]
+      },
+      {
+        week: 2,
+        title: "Week 2 — Auth, RBAC & Production Middleware",
+        range: "Wed, Dec 16 – Tue, Dec 22, 2026",
+        deadline: "Tue, Dec 22, 2026",
+        gitTag: "v0.2-auth",
+        milestoneText: "Secured API with JWT access/refresh tokens, RBAC & graceful shutdown",
+        days: [
+          {
+            id: "d8",
+            date: "2026-12-16",
+            label: "Day 8 · Wed, Dec 16",
+            focus: "User Repository & Password Hashing",
+            tasks: [
+              "Implement UserRepository (Create, FindByEmail, FindByID)",
+              "Hash passwords with bcrypt (or argon2id) and never return password_hash in JSON",
+              "Build POST /auth/register returning 201 Created (409 on duplicate email)",
+              "Verify password comparison helper works"
+            ]
+          },
+          {
+            id: "d9",
+            date: "2026-12-17",
+            label: "Day 9 · Thu, Dec 17",
+            focus: "JWT Access & Refresh Tokens",
+            tasks: [
+              "Create JWT token service (signed access token 15m + refresh token 7d)",
+              "Build POST /auth/login returning access_token and refresh_token",
+              "Add refresh_tokens table (or hashed token storage) for revocation",
+              "Build POST /auth/refresh to issue new access tokens safely"
+            ]
+          },
+          {
+            id: "d10",
+            date: "2026-12-18",
+            label: "Day 10 · Fri, Dec 18",
+            focus: "Auth Middleware & User Context",
+            tasks: [
+              "Implement Bearer token extraction & JWT verification middleware",
+              "Attach authenticated user ID & role into request context",
+              "Return clean 401 Unauthorized on missing, expired, or invalid tokens",
+              "Add GET /auth/me endpoint to inspect current logged-in user"
+            ]
+          },
+          {
+            id: "d11",
+            date: "2026-12-19",
+            label: "Day 11 · Sat, Dec 19",
+            focus: "Role-Based Access Control (RBAC)",
+            tasks: [
+              "Implement RequireRole(\"admin\") middleware returning 403 Forbidden for customers",
+              "Protect POST/PATCH/DELETE /products so only admin users can mutate catalog",
+              "Keep GET /products public for browsing",
+              "Add a seed command/script to create an initial admin account"
+            ]
+          },
+          {
+            id: "d12",
+            date: "2026-12-20",
+            label: "Day 12 · Sun, Dec 20",
+            focus: "Observability Middleware",
+            tasks: [
+              "Add Request-ID middleware (read X-Request-ID or generate UUID)",
+              "Add structured HTTP access logging (method, path, status, latency, request_id)",
+              "Add panic recovery middleware returning 500 JSON without crashing server",
+              "Confirm logs are clean JSON in terminal"
+            ]
+          },
+          {
+            id: "d13",
+            date: "2026-12-21",
+            label: "Day 13 · Mon, Dec 21",
+            focus: "Rate Limiting, CORS & Graceful Shutdown",
+            tasks: [
+              "Add per-IP rate limiting middleware (e.g. golang.org/x/time/rate)",
+              "Configure CORS middleware with allowed origins from env",
+              "Implement graceful shutdown using signal.NotifyContext + srv.Shutdown(ctx)",
+              "Verify Ctrl+C drains active requests and closes Postgres pool cleanly"
+            ]
+          },
+          {
+            id: "d14",
+            date: "2026-12-22",
+            label: "Day 14 · Tue, Dec 22 (Deadline 2)",
+            focus: "Week 2 Security Audit & Tag v0.2",
+            tasks: [
+              "Test full auth flow: register -> login -> admin route (403) -> admin user (200)",
+              "Verify expired/tampered JWT fails with 401",
+              "Check no secrets or JWT signing keys are hardcoded",
+              "Commit and tag v0.2-auth"
+            ]
+          }
+        ]
+      },
+      {
+        week: 3,
+        title: "Week 3 — Transactional Orders, Concurrency & Testing",
+        range: "Wed, Dec 23 – Tue, Dec 29, 2026",
+        deadline: "Tue, Dec 29, 2026",
+        gitTag: "v0.3-orders",
+        milestoneText: "Concurrency-safe transactional orders, idempotency & passing test suite",
+        days: [
+          {
+            id: "d15",
+            date: "2026-12-23",
+            label: "Day 15 · Wed, Dec 23",
+            focus: "Order Domain & Transaction Helper",
+            tasks: [
+              "Design Order and OrderItem structs + status enum (pending, paid, shipped, cancelled)",
+              "Create a clean transaction runner helper (WithTx) around pgxpool",
+              "Define POST /orders request DTO (list of product_id + quantity)",
+              "Validate positive quantities and non-empty item lists"
+            ]
+          },
+          {
+            id: "d16",
+            date: "2026-12-24",
+            label: "Day 16 · Thu, Dec 24",
+            focus: "Row-Level Locking & Stock Deduction",
+            tasks: [
+              "Inside a DB transaction, lock product rows with SELECT ... FOR UPDATE",
+              "Sort product IDs before locking to prevent deadlocks",
+              "Verify sufficient stock, deduct quantity, snapshot unit_price, insert order & items",
+              "Rollback cleanly with 409 Conflict if any item lacks stock"
+            ]
+          },
+          {
+            id: "d17",
+            date: "2026-12-25",
+            label: "Day 17 · Fri, Dec 25",
+            focus: "Order Queries & Cancellation Flow",
+            tasks: [
+              "Build GET /orders (customer sees own orders; admin can view all)",
+              "Build GET /orders/:id with ownership check",
+              "Build PATCH /orders/:id/cancel inside a transaction that restores product stock",
+              "Enforce valid status transitions (cannot cancel already shipped/cancelled order)"
+            ]
+          },
+          {
+            id: "d18",
+            date: "2026-12-26",
+            label: "Day 18 · Sat, Dec 26",
+            focus: "Idempotency Keys for POST /orders",
+            tasks: [
+              "Add idempotency_keys migration (key, user_id, request_hash, response_json, status_code)",
+              "Read Idempotency-Key header on POST /orders",
+              "Return stored response if same key + same payload is retried",
+              "Return 409 if same key is reused with a different payload"
+            ]
+          },
+          {
+            id: "d19",
+            date: "2026-12-27",
+            label: "Day 19 · Sun, Dec 27",
+            focus: "Service-Layer Unit Tests",
+            tasks: [
+              "Write table-driven unit tests for ProductService and AuthService",
+              "Write unit tests for OrderService edge cases (insufficient stock, invalid transitions)",
+              "Use clean Go interfaces/fakes so unit tests run fast without DB",
+              "Run go test -race ./..."
+            ]
+          },
+          {
+            id: "d20",
+            date: "2026-12-28",
+            label: "Day 20 · Mon, Dec 28",
+            focus: "HTTP Integration & Concurrency Tests",
+            tasks: [
+              "Write httptest integration tests covering auth -> product -> order -> cancel",
+              "Write concurrency test: spawn 20 goroutines ordering 1 item each when stock is 5",
+              "Assert exactly 5 orders succeed, 15 fail with 409, and final stock == 0",
+              "Run go test -v -race ./... and verify 100% pass"
+            ]
+          },
+          {
+            id: "d21",
+            date: "2026-12-29",
+            label: "Day 21 · Tue, Dec 29 (Deadline 3)",
+            focus: "Week 3 Stabilization & Tag v0.3",
+            tasks: [
+              "Review SQL queries and transaction rollback paths for leaks",
+              "Check test coverage with go test -cover ./...",
+              "Clean up TODOs and ensure deterministic test runs",
+              "Commit and tag v0.3-orders"
+            ]
+          }
+        ]
+      },
+      {
+        week: 4,
+        title: "Week 4 — Swagger / OpenAPI Implementation & Shipping",
+        range: "Wed, Dec 30, 2026 – Tue, Jan 5, 2027",
+        deadline: "Tue, Jan 5, 2027",
+        gitTag: "v1.0-swagger",
+        milestoneText: "Complete interactive Swagger UI, contract-first endpoint & Dockerized release",
+        days: [
+          {
+            id: "d22",
+            date: "2026-12-30",
+            label: "Day 22 · Wed, Dec 30",
+            focus: "Swagger Setup & API Metadata",
+            tasks: [
+              "Install swag CLI (github.com/swaggo/swag/cmd/swag) and swagger UI middleware",
+              "Add general OpenAPI annotations in cmd/api/main.go (@title, @version, @BasePath)",
+              "Add @securityDefinitions.apikey BearerAuth for JWT authentication",
+              "Run swag init and inspect generated docs/swagger.json & swagger.yaml"
+            ]
+          },
+          {
+            id: "d23",
+            date: "2026-12-31",
+            label: "Day 23 · Thu, Dec 31",
+            focus: "Annotate All Handlers & DTO Schemas",
+            tasks: [
+              "Annotate Auth endpoints (@Summary, @Tags, @Param, @Success, @Failure)",
+              "Annotate Product endpoints with pagination query params and admin BearerAuth",
+              "Annotate Order endpoints including Idempotency-Key header parameter",
+              "Add example struct tags on DTOs so Swagger UI shows realistic JSON payloads"
+            ]
+          },
+          {
+            id: "d24",
+            date: "2027-01-01",
+            label: "Day 24 · Fri, Jan 1",
+            focus: "Mount Interactive Swagger UI",
+            tasks: [
+              "Serve Swagger UI at GET /swagger/*any (or /swagger/index.html)",
+              "Open Swagger UI in browser and click Authorize with Bearer <JWT>",
+              "Execute full end-to-end flow directly from Swagger UI (register -> login -> product -> order)",
+              "Fix any schema mismatches between docs and actual JSON responses"
+            ]
+          },
+          {
+            id: "d25",
+            date: "2027-01-02",
+            label: "Day 25 · Sat, Jan 2",
+            focus: "Developer Workflow & Makefile",
+            tasks: [
+              "Add Makefile with targets: make run, make test, make migrate-up, make swagger",
+              "Validate generated swagger.json with an OpenAPI linter or Swagger Editor",
+              "Ensure every error status code (400, 401, 403, 404, 409, 429) is documented",
+              "Verify Swagger UI can be toggled via env var (e.g. ENABLE_SWAGGER=true)"
+            ]
+          },
+          {
+            id: "d26",
+            date: "2027-01-03",
+            label: "Day 26 · Sun, Jan 3",
+            focus: "Contract-First Practice (Implement FROM Swagger)",
+            tasks: [
+              "Design a new endpoint in OpenAPI first: GET /orders/:id/receipt (or GET /admin/sales-summary)",
+              "Define exact response schema, status codes, and security requirements in the spec",
+              "Implement the Go repository, service, and handler to match the spec 1:1",
+              "Write a test verifying the endpoint matches the documented contract"
+            ]
+          },
+          {
+            id: "d27",
+            date: "2027-01-04",
+            label: "Day 27 · Mon, Jan 4",
+            focus: "Multi-Stage Dockerfile & Full Compose Stack",
+            tasks: [
+              "Write a multi-stage Dockerfile (golang:1.23-alpine builder -> distroless/alpine runtime)",
+              "Wire api + postgres + auto-migration in docker-compose.yml",
+              "Test cold start with docker compose up --build",
+              "Verify Swagger UI is reachable from the containerized API"
+            ]
+          },
+          {
+            id: "d28",
+            date: "2027-01-05",
+            label: "Day 28 · Tue, Jan 5 (Final Deadline)",
+            focus: "Final Demo, README & Release v1.0",
+            tasks: [
+              "Write a portfolio-ready README (architecture, setup, test command, Swagger URL)",
+              "Run full test suite (go test -race ./...) and verify all tests pass",
+              "Do a complete walkthrough demo via Swagger UI",
+              "Tag v1.0-swagger and write your final retrospective!"
+            ]
+          }
+        ]
+      }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        return mergeWithDefaults(parsed);
+      } catch {
+        return createInitialState();
+      }
+    }
+
+    function createInitialState() {
+      const state = { days: {}, weeks: {} };
+      DEFAULT_ROADMAP.forEach((w) => {
+        state.weeks[w.week] = { review: "", milestoneDone: false };
+        w.days.forEach((d) => {
+          state.days[d.id] = {
+            tasks: d.tasks.map((text, idx) => ({
+              id: `${d.id}_t${idx}`,
+              text,
+              done: false,
+              custom: false
+            })),
+            status: "not-started",
+            hours: "",
+            confidence: 0,
+            note: ""
+          };
+        });
+      });
+      return state;
+    }
+
+    function mergeWithDefaults(saved) {
+      const base = createInitialState();
+      if (saved && saved.weeks) {
+        Object.keys(base.weeks).forEach((k) => {
+          if (saved.weeks[k]) base.weeks[k] = { ...base.weeks[k], ...saved.weeks[k] };
+        });
+      }
+      if (saved && saved.days) {
+        Object.keys(base.days).forEach((k) => {
+          if (saved.days[k]) base.days[k] = { ...base.days[k], ...saved.days[k] };
+        });
+      }
+      return base;
+    }
+
+    let state = loadState();
+    let activeWeek = "all";
+    let activeStatusFilter = "all";
+    let toastTimer = null;
+
+    function saveState(message = "Saved") {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateKPIs();
+      showToast(message);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1400);
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function updateKPIs() {
+      let totalTasks = 0;
+      let doneTasks = 0;
+      let daysEvaluated = 0;
+      let daysCompleted = 0;
+      let totalHours = 0;
+      let confSum = 0;
+      let confCount = 0;
+      let milestonesDone = 0;
+
+      DEFAULT_ROADMAP.forEach((w) => {
+        if (state.weeks[w.week]?.milestoneDone) milestonesDone++;
+        let wTotal = 0;
+        let wDone = 0;
+
+        w.days.forEach((d) => {
+          const ds = state.days[d.id];
+          wTotal += ds.tasks.length;
+          wDone += ds.tasks.filter((t) => t.done).length;
+          totalTasks += ds.tasks.length;
+          doneTasks += ds.tasks.filter((t) => t.done).length;
+
+          const evaluated =
+            ds.status !== "not-started" ||
+            ds.confidence > 0 ||
+            (ds.note && ds.note.trim() !== "") ||
+            Number(ds.hours) > 0;
+          if (evaluated) daysEvaluated++;
+          if (ds.status === "completed") daysCompleted++;
+          if (Number(ds.hours) > 0) totalHours += Number(ds.hours);
+          if (ds.confidence > 0) {
+            confSum += ds.confidence;
+            confCount++;
+          }
+        });
+
+        const wPct = wTotal ? Math.round((wDone / wTotal) * 100) : 0;
+        const bar = document.getElementById(`weekBar_${w.week}`);
+        const lbl = document.getElementById(`weekPct_${w.week}`);
+        if (bar) bar.style.width = `${wPct}%`;
+        if (lbl) lbl.textContent = `${wDone}/${wTotal} tasks (${wPct}%)`;
+      });
+
+      const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+      document.getElementById("kpiPercent").textContent = `${pct}%`;
+      document.getElementById("kpiTaskCount").textContent = `${doneTasks} / ${totalTasks} tasks completed`;
+      document.getElementById("kpiDaysEval").textContent = `${daysEvaluated} / 28`;
+      document.getElementById("kpiDaysDone").textContent = `${daysCompleted} days marked completed`;
+      document.getElementById("kpiHours").textContent = `${totalHours.toFixed(1)} h`;
+      document.getElementById("kpiAvgConf").textContent =
+        confCount > 0 ? `Avg confidence: ${(confSum / confCount).toFixed(1)} / 5` : "Avg confidence: —";
+      document.getElementById("kpiMilestones").textContent = `${milestonesDone} / 4`;
+      document.getElementById("globalProgressBar").style.width = `${pct}%`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const container = document.getElementById("weeksContainer");
+      const todayISO = getTodayISO();
+      container.innerHTML = "";
+
+      DEFAULT_ROADMAP.forEach((w) => {
+        if (activeWeek !== "all" && Number(activeWeek) !== w.week) return;
+
+        const section = document.createElement("section");
+        section.className = "week-section";
+
+        const filteredDays = w.days.filter((d) => {
+          if (activeStatusFilter === "all") return true;
+          return state.days[d.id].status === activeStatusFilter;
+        });
+
+        const wState = state.weeks[w.week];
+
+        section.innerHTML = `
+          <div class="week-header">
+            <div>
+              <div class="week-title">${escapeHtml(w.title)}</div>
+              <div class="week-meta">
+                <span>📅 ${escapeHtml(w.range)}</span>
+                <span>🎯 Deadline: <strong>${escapeHtml(w.deadline)}</strong></span>
+                <span>🏷️ Tag: <code>${escapeHtml(w.gitTag)}</code></span>
+              </div>
+            </div>
+            <div class="week-progress-box">
+              <div class="week-progress-label">
+                <span>Week ${w.week} Progress</span>
+                <span id="weekPct_${w.week}">0/0 (0%)</span>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-bar" id="weekBar_${w.week}"></div>
+              </div>
+            </div>
+          </div>
+          <div class="days-grid" id="daysGrid_${w.week}"></div>
+          <div class="week-review">
+            <div>
+              <h3>Week ${w.week} Retrospective &amp; Milestone Check</h3>
+              <textarea data-week-review="${w.week}" placeholder="What went well this week? What blocked you? What will you adjust next week?">${escapeHtml(wState.review)}</textarea>
+            </div>
+            <label class="milestone-check">
+              <input type="checkbox" data-week-milestone="${w.week}" ${wState.milestoneDone ? "checked" : ""} />
+              <span>Milestone Hit:<br /><small style="color:var(--muted);font-weight:400;">${escapeHtml(w.milestoneText)}</small></span>
+            </label>
+          </div>
+        `;
+
+        container.appendChild(section);
+
+        const grid = section.querySelector(`#daysGrid_${w.week}`);
+        if (filteredDays.length === 0) {
+          grid.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:8px;">No days match the selected status filter in Week ${w.week}.</div>`;
+        } else {
+          filteredDays.forEach((d) => {
+            const ds = state.days[d.id];
+            const doneCount = ds.tasks.filter((t) => t.done).length;
+            const isToday = d.date === todayISO;
+
+            const card = document.createElement("article");
+            card.className = `day-card status-${ds.status}${isToday ? " is-today" : ""}`;
+
+            const tasksHtml = ds.tasks
+              .map(
+                (t) => `
+                <li class="task-item ${t.done ? "done" : ""}">
+                  <input type="checkbox" id="${t.id}" data-day="${d.id}" data-task="${t.id}" ${t.done ? "checked" : ""} />
+                  <label for="${t.id}">${escapeHtml(t.text)}</label>
+                  ${t.custom ? `<button class="task-del" title="Remove task" data-del-day="${d.id}" data-del-task="${t.id}">&times;</button>` : ""}
+                </li>`
+              )
+              .join("");
+
+            const starsHtml = [1, 2, 3, 4, 5]
+              .map(
+                (n) =>
+                  `<button type="button" class="star-btn ${ds.confidence >= n ? "active" : ""}" data-conf-day="${d.id}" data-conf-val="${n}">${n}</button>`
+              )
+              .join("");
+
+            card.innerHTML = `
+              <div class="day-head">
+                <div>
+                  <div class="day-date">${escapeHtml(d.label)}${isToday ? " · TODAY" : ""}</div>
+                  <div class="day-focus">${escapeHtml(d.focus)}</div>
+                </div>
+                <span class="day-count">${doneCount}/${ds.tasks.length}</span>
+              </div>
+
+              <ul class="task-list">${tasksHtml}</ul>
+
+              <div class="add-task-row">
+                <input type="text" placeholder="Add custom task for this day..." data-add-input="${d.id}" />
+                <button type="button" data-add-btn="${d.id}">+ Add</button>
+              </div>
+
+              <div class="eval-box">
+                <div class="eval-title">Daily Evaluation</div>
+                <div class="eval-controls">
+                  <select data-status-day="${d.id}">
+                    <option value="not-started" ${ds.status === "not-started" ? "selected" : ""}>Status: Not Started</option>
+                    <option value="on-track" ${ds.status === "on-track" ? "selected" : ""}>Status: On Track</option>
+                    <option value="partial" ${ds.status === "partial" ? "selected" : ""}>Status: Partial</option>
+                    <option value="blocked" ${ds.status === "blocked" ? "selected" : ""}>Status: Blocked</option>
+                    <option value="completed" ${ds.status === "completed" ? "selected" : ""}>Status: Completed</option>
+                  </select>
+                  <input type="number" min="0" max="24" step="0.5" placeholder="Hrs" title="Hours spent" value="${escapeHtml(ds.hours)}" data-hours-day="${d.id}" />
+                </div>
+                <div class="rating-row">
+                  <span>Confidence (1–5):</span>
+                  <div class="stars">${starsHtml}</div>
+                </div>
+                <textarea class="eval-note" data-note-day="${d.id}" placeholder="Daily evaluation: what did you learn, build, or get stuck on?">${escapeHtml(ds.note)}</textarea>
+              </div>
+            `;
+
+            grid.appendChild(card);
+          });
+        }
+      });
+
+      updateKPIs();
+    }
+
+    // Event delegation
+    document.getElementById("weeksContainer").addEventListener("change", (e) => {
+      const t = e.target;
+
+      // Task checkbox
+      if (t.matches("input[type='checkbox'][data-task]")) {
+        const dayId = t.dataset.day;
+        const taskId = t.dataset.task;
+        const ds = state.days[dayId];
+        const task = ds.tasks.find((x) => x.id === taskId);
+        if (task) {
+          task.done = t.checked;
+          const allDone = ds.tasks.length > 0 && ds.tasks.every((x) => x.done);
+          const anyDone = ds.tasks.some((x) => x.done);
+          if (allDone) ds.status = "completed";
+          else if (anyDone && ds.status === "not-started") ds.status = "on-track";
+          saveState();
+          render();
+        }
+        return;
+      }
+
+      // Day status
+      if (t.matches("select[data-status-day]")) {
+        state.days[t.dataset.statusDay].status = t.value;
+        saveState();
+        render();
+        return;
+      }
+
+      // Hours
+      if (t.matches("input[data-hours-day]")) {
+        state.days[t.dataset.hoursDay].hours = t.value;
+        saveState();
+        return;
+      }
+
+      // Week milestone
+      if (t.matches("input[data-week-milestone]")) {
+        state.weeks[t.dataset.weekMilestone].milestoneDone = t.checked;
+        saveState("Milestone updated");
+      }
+    });
+
+    document.getElementById("weeksContainer").addEventListener("input", (e) => {
+      const t = e.target;
+      if (t.matches("textarea[data-note-day]")) {
+        state.days[t.dataset.noteDay].note = t.value;
+        saveState("Note saved");
+      } else if (t.matches("textarea[data-week-review]")) {
+        state.weeks[t.dataset.weekReview].review = t.value;
+        saveState("Review saved");
+      }
+    });
+
+    document.getElementById("weeksContainer").addEventListener("click", (e) => {
+      const t = e.target;
+
+      // Confidence rating
+      if (t.matches("button[data-conf-day]")) {
+        const dayId = t.dataset.confDay;
+        const val = Number(t.dataset.confVal);
+        state.days[dayId].confidence = state.days[dayId].confidence === val ? 0 : val;
+        saveState();
+        render();
+        return;
+      }
+
+      // Add custom task
+      if (t.matches("button[data-add-btn]")) {
+        const dayId = t.dataset.addBtn;
+        const input = document.querySelector(`input[data-add-input="${dayId}"]`);
+        const text = input.value.trim();
+        if (!text) return;
+        state.days[dayId].tasks.push({
+          id: `${dayId}_c_${Date.now()}`,
+          text,
+          done: false,
+          custom: true
+        });
+        saveState("Task added");
+        render();
+        return;
+      }
+
+      // Delete custom task
+      if (t.matches("button[data-del-task]")) {
+        const dayId = t.dataset.delDay;
+        const taskId = t.dataset.delTask;
+        state.days[dayId].tasks = state.days[dayId].tasks.filter((x) => x.id !== taskId);
+        saveState("Task removed");
+        render();
+      }
+    });
+
+    document.getElementById("weeksContainer").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.matches("input[data-add-input]")) {
+        e.preventDefault();
+        const dayId = e.target.dataset.addInput;
+        const btn = document.querySelector(`button[data-add-btn="${dayId}"]`);
+        if (btn) btn.click();
+      }
+    });
+
+    // Tabs & Filter
+    document.getElementById("weekTabs").addEventListener("click", (e) => {
+      if (!e.target.matches(".tab")) return;
+      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+      e.target.classList.add("active");
+      activeWeek = e.target.dataset.week;
+      render();
+    });
+
+    document.getElementById("statusFilter").addEventListener("change", (e) => {
+      activeStatusFilter = e.target.value;
+      render();
+    });
+
+    // Export / Import / Reset
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `orderflow-tracker-backup-${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup exported");
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFile").click();
+    });
+
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = mergeWithDefaults(parsed);
+          saveState("Backup imported");
+          render();
+        } catch {
+          alert("Invalid JSON backup file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Reset all checkboxes, hours, confidence scores, and notes?")) return;
+      state = createInitialState();
+      saveState("Tracker reset");
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
